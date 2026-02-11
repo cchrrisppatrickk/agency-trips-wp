@@ -1,0 +1,63 @@
+services:
+  # Base de Datos
+  db:
+    image: mysql:8.0
+    container_name: db_wordpress
+    command: --default-authentication-plugin=mysql_native_password
+    volumes:
+      - db_data:/var/lib/mysql
+    restart: always
+    environment:
+      # Aquí le decimos que lea del archivo .env
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    networks:
+      - wpsite
+
+  # WordPress (Puerto 8000)
+  wordpress:
+    depends_on:
+      - db
+    image: wordpress:latest
+    container_name: mi_wordpress
+    ports:
+      - "8000:80"
+    restart: always
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      # Usa las mismas variables que definimos en la DB
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      WORDPRESS_DB_NAME: ${DB_NAME}
+    volumes:
+      - ./wp-content:/var/www/html/wp-content
+    networks:
+      - wpsite
+
+  # PhpMyAdmin (Puerto 8081)
+  phpmyadmin:
+    depends_on:
+      - db
+    image: phpmyadmin/phpmyadmin
+    container_name: mi_phpmyadmin
+    restart: always
+    ports:
+      - "8081:80" 
+    environment:
+      PMA_HOST: db
+      # Opcional: Esto permite entrar directo como root sin escribir clave
+      # Si prefieres escribirla tú al entrar, borra estas dos líneas de abajo
+      PMA_USER: root
+      PMA_PASSWORD: ${DB_ROOT_PASSWORD}
+      # Límite de subida de archivos (útil para importar bases de datos grandes)
+      UPLOAD_LIMIT: 64M
+    networks:
+      - wpsite
+  
+networks:
+  wpsite:
+
+volumes:
+  db_data:

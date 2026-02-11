@@ -1,0 +1,18 @@
+# Ignorar archivo de claves secretas
+.env
+
+# Ignorar carpetas de sistema/IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Ignorar carpetas pesadas de WordPress que no son código tuyo
+# (Tú quieres guardar tus temas, pero no las subidas de imágenes pesadas)
+wp-content/uploads/
+wp-content/upgrade/
+wp-content/cache/
+wp-content/et-cache/
+
+# Si mapeas la base de datos a una carpeta local, ignórala también
+# (Git es para código, no para bases de datos binarias)
+db_data/
